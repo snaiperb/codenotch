@@ -559,6 +559,7 @@ fn xai_balance_trace(v: &serde_json::Value, month_start: u64) -> String {
 fn balance_window(usd: f64) -> LimitWindow {
     LimitWindow {
         duration_ms: None, // a dollar month has no pace to fall behind
+        amount: None, // a dollar month is a share of its budget, not a bare balance
         id: "balance".into(),
         label: "Prepaid balance".into(),
         used: 0.0,
@@ -589,6 +590,7 @@ pub fn snapshot_from(buckets: &[Bucket], budget: f64, month_next: u64, today: u6
     let mut windows = vec![
         LimitWindow {
             duration_ms: None, // a dollar month has no pace to fall behind
+            amount: None, // a dollar month is a share of its budget, not a bare balance
             id: "month".into(),
             label: if budget > 0.0 { format!("This month · budget {}", fmt_usd(budget)) } else { "This month".into() },
             used: share(month),
@@ -600,6 +602,7 @@ pub fn snapshot_from(buckets: &[Bucket], budget: f64, month_next: u64, today: u6
         },
         LimitWindow {
             duration_ms: None, // a dollar month has no pace to fall behind
+            amount: None, // a dollar month is a share of its budget, not a bare balance
             id: "today".into(),
             label: "Today".into(),
             used: share(today_usd),
@@ -623,6 +626,7 @@ pub fn snapshot_from(buckets: &[Bucket], budget: f64, month_next: u64, today: u6
     if let Some(last) = buckets.iter().filter(|b| b.usd > 0.0).map(|b| b.start_secs).max() {
         windows.push(LimitWindow {
             duration_ms: None, // a dollar month has no pace to fall behind
+            amount: None, // a dollar month is a share of its budget, not a bare balance
             id: "last_charge".into(),
             label: "Last charge".into(),
             used: 0.0,
